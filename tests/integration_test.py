@@ -98,8 +98,8 @@ def main():
         check("empty file round-trip", lambda: assert_bytes(download(empty["id"]), b""))
 
         # Gracefully stop exactly one node; always bring it back in finally.
-        compose("stop", NODE)
         stopped_node = True
+        compose("stop", NODE)
         check("download survives one storage-node failure", lambda: assert_bytes(download(file_id), payload))
         compose("start", NODE)
         stopped_node = False
