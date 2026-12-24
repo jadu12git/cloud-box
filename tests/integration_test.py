@@ -105,8 +105,8 @@ def main():
         stopped_node = False
 
         # Restart only PostgreSQL. The connection pool should reconnect.
-        compose("restart", "postgres")
         stopped_database = True
+        compose("restart", "postgres")
         deadline = time.monotonic() + 90
         while True:
             try:
