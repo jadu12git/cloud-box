@@ -125,7 +125,6 @@ def main():
         wait_healthy()
         check("file persists after coordinator restart", lambda: assert_bytes(download(file_id), payload))
 
-        print("\nALL LIVE INTEGRATION TESTS PASSED", flush=True)
     finally:
         if stopped_node:
             compose("start", NODE)
@@ -138,6 +137,8 @@ def main():
                 request("DELETE", f"/api/files/{id}")
             except (HTTPError, URLError, OSError):
                 print(f"WARN unable to remove test metadata for {id}", file=sys.stderr)
+
+    print("\nALL LIVE INTEGRATION TESTS PASSED", flush=True)
 
 
 def assert_bytes(actual, expected):
