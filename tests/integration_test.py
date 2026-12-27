@@ -126,17 +126,22 @@ def main():
         check("file persists after coordinator restart", lambda: assert_bytes(download(file_id), payload))
 
     finally:
-        if stopped_node:
-            compose("start", NODE)
-        if stopped_database:
-            # Restart only returns after container start; let health recover.
-            wait_healthy()
-        # Clean up test metadata; physical orphaned chunks remain by current design.
-        for id in ids:
+        try:
+            if stopped_node:
+                compose("start", NODE)
+        finally:
             try:
-                request("DELETE", f"/api/files/{id}")
-            except (HTTPError, URLError, OSError):
-                print(f"WARN unable to remove test metadata for {id}", file=sys.stderr)
+                if stopped_database:
+                    # Restart only returns after container start; let health recover.
+                    wait_healthy()
+            finally:
+                # Clean up test metadata even if service recovery fails.
+                # Physical orphaned chunks remain by current design.
+                for id in ids:
+                    try:
+                        request("DELETE", f"/api/files/{id}")
+                    except (HTTPError, URLError, OSError):
+                        print(f"WARN unable to remove test metadata for {id}", file=sys.stderr)
 
     print("\nALL LIVE INTEGRATION TESTS PASSED", flush=True)
 
