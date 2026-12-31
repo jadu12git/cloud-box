@@ -160,6 +160,8 @@ def assert_metadata(id, name, size):
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        sys.exit("FAIL integration test: Python optimization disables assertions; run without -O or PYTHONOPTIMIZE.")
     try:
         main()
     except (AssertionError, subprocess.CalledProcessError, HTTPError, URLError, OSError) as exc:
